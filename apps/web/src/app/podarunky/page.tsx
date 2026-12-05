@@ -242,7 +242,7 @@ export default async function GiftsPage() {
             окрім тієї, де намальований кіт.
           </p>
           <p>
-            <strong className="text-ink">Річ і розмір.</strong> Кожен принт друкуємо на футболці, світшоті
+            <strong className="text-ink">Річ і розмір.</strong> Більшість принтів друкуємо на футболці, світшоті
             чи худі — обираєте на сторінці принта. Розмір підгляньте на бірці речі, яку людина вже
             носить; розмірні сітки — на сторінці{' '}
             <Link href="/vyroby" className="underline underline-offset-4">виробів</Link>.
