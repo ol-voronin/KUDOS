@@ -94,6 +94,10 @@ export async function PublicFooter() {
           <Link href="/odyag-z-sobakamy" className="link-sweep mt-2 inline-block w-fit text-ink-muted">
             Одяг з собаками
           </Link>
+          {/* Посадкова під подарункові запити — з тієї ж причини, що й вище. */}
+          <Link href="/podarunky" className="link-sweep mt-1 inline-block w-fit text-ink-muted">
+            Подарунки собачникам
+          </Link>
         </div>
 
         {columns.map(([title, items]) => (
