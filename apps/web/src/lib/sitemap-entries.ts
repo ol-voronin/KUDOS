@@ -54,6 +54,8 @@ export function buildSitemap(
     page('/prints', 'weekly', 0.9, printsDate),
     // Посадкова під загальний запит «одяг / футболки / худі з собаками».
     page('/odyag-z-sobakamy', 'weekly', 0.9, printsDate),
+    // Посадкова під подарункові запити: «подарунок собачнику», «що подарувати».
+    page('/podarunky', 'weekly', 0.8, printsDate),
     // Хаб усіх порід — головний вхід із пошуку «футболка з [порода]».
     page('/breeds', 'weekly', 0.9, breedsDate),
     page('/collections', 'weekly', 0.8, collectionsDate),
@@ -79,7 +81,7 @@ export function buildSitemap(
     // `spivpratsia` переадресовується на `/opt` (next.config) — редирект у карті зайвий.
     .filter((p) => p.slug !== 'spivpratsia')
     // Статична сторінка з тією ж адресою перекриває CMS-сторінку — дубль у карті ні до чого.
-    .filter((p) => p.kind === 'ARTICLE' || p.slug !== 'odyag-z-sobakamy')
+    .filter((p) => p.kind === 'ARTICLE' || (p.slug !== 'odyag-z-sobakamy' && p.slug !== 'podarunky'))
     .map((p) => ({
       // Матеріал живе під /statti — у карті та адреса, на яку веде сайт, а не та, з якої 301.
       url: p.kind === 'ARTICLE' ? `${base}/statti/${p.slug}` : `${base}/${p.slug}`,
