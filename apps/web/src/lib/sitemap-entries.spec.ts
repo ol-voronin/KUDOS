@@ -35,7 +35,7 @@ describe('buildSitemap', () => {
 
   it('містить головні сторінки, посадкову й усі сутності каталогу', () => {
     for (const path of [
-      '/', '/prints', '/odyag-z-sobakamy', '/breeds', '/collections',
+      '/', '/prints', '/odyag-z-sobakamy', '/podarunky', '/breeds', '/collections',
       '/breeds/taksa', '/collections/babaky-v-pabi',
       '/prints/winter-shpits', '/prints/polo-amstaf', '/vyroby/hudi-klasychnyi',
       '/oferta', '/statti/yak-praty-odyah-z-pryntom',
