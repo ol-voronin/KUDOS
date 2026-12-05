@@ -20,6 +20,7 @@ export const LIST = {
   search: 'Пошук',
   related: 'Вам також може сподобатись',
   range: 'Базовий одяг',
+  gifts: 'Подарунки',
 } as const;
 
 export type ListName = (typeof LIST)[keyof typeof LIST];
