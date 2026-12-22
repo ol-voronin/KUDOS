@@ -121,8 +121,32 @@ export function OrderPanel({ id, onClose }: { id: string; onClose: () => void })
               <ul className="mt-2 divide-y divide-line border-y border-line">
                 {data.items.map((item, i) => (
                   <li key={i} className="flex justify-between gap-3 py-2.5 text-sm">
-                    <span className="min-w-0">
-                      <span className="block text-ink">{item.printTitle}</span>
+                    {item.printPreviewUrl !== '' && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={item.printPreviewUrl}
+                        alt=""
+                        className="h-12 w-12 shrink-0 rounded-card border border-surface object-cover"
+                      />
+                    )}
+                    <span className="min-w-0 flex-1">
+                      {item.printSlug !== null ? (
+                        <a
+                          href={`/prints/${item.printSlug}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="link-sweep block text-ink"
+                        >
+                          {item.printTitle}
+                        </a>
+                      ) : (
+                        <span className="block text-ink">{item.printTitle}</span>
+                      )}
+                      {item.printCollections.length > 0 && (
+                        <span className="block text-ink-muted">
+                          Колекція: {item.printCollections.join(', ')}
+                        </span>
+                      )}
                       <span className="text-ink-muted">
                         {item.garmentName}, {item.colourName}, {item.sizeLabel} × {item.quantity}
                       </span>

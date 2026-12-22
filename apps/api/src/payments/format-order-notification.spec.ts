@@ -56,3 +56,23 @@ describe('formatOrderPlaced', () => {
     expect(formatOrderPlaced(placed)).toContain('виставити вручну');
   });
 });
+
+describe('назва принта посиланням', () => {
+  it('у новому замовленні назва веде на сторінку принта', () => {
+    const msg = formatOrderPlaced({
+      orderNumber: 8, customerName: 'Оля', customerPhone: '+380671234567',
+      lines: [{
+        title: 'Джек-рассел (Бабаки в пабі)', printUrl: 'https://babaka.shop/prints/pab-dzhek-rassel',
+        garmentName: 'Футболка', colourName: 'Чорний', sizeLabel: 'L', quantity: 1,
+      }],
+      totalMinor: minor(119000),
+      delivery: { method: 'PICKUP', city: '', branch: '', recipientName: '', recipientPhone: '' },
+    });
+    expect(msg).toContain('<a href="https://babaka.shop/prints/pab-dzhek-rassel">Джек-рассел (Бабаки в пабі)</a>');
+  });
+
+  it('в оплаченому теж, а не-https адресу не робить посиланням', () => {
+    expect(formatOrderPaid({ ...base, printUrl: 'https://babaka.shop/prints/x' })).toContain('<a href="https://babaka.shop/prints/x">');
+    expect(formatOrderPaid({ ...base, printUrl: 'javascript:alert(1)' })).not.toContain('javascript:');
+  });
+});
