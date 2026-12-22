@@ -182,6 +182,8 @@ export const TrackingConfigDto = z.object({
   googleAdsId: z.string(),
   /** Піксель Meta. Порожньо — fbevents.js не вантажиться. */
   metaPixelId: z.string().default(''),
+  /** Microsoft Clarity (хитмапи й записи сесій). Порожньо — clarity.js не вантажиться. */
+  clarityProjectId: z.string().default(''),
   conversions: z.array(ConversionActionDto),
 });
 export type TrackingConfigDto = z.infer<typeof TrackingConfigDto>;

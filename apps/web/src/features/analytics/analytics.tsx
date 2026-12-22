@@ -8,6 +8,7 @@ import type { TrackingConfigDto } from '@dt/contracts';
 import { setTrackingConfig, track } from './client';
 import { ga4ConsentGranted, sendGtag } from './ga4';
 import { metaInitScript, rememberFbclid, setMetaEnabled } from './meta';
+import { clarityInitScript } from './clarity';
 
 const CONSENT_KEY = 'dt.consent';
 
@@ -90,7 +91,7 @@ export function Analytics({ config }: { config: TrackingConfigDto }) {
   // не в теґу, і при кожному новому візиті його треба проставити знову.
   useEffect(() => { if (consent === 'granted') ga4ConsentGranted(); }, [consent]);
 
-  const wanted = config.ga4MeasurementId !== '' || config.googleAdsId !== '' || config.metaPixelId !== '';
+  const wanted = config.ga4MeasurementId !== '' || config.googleAdsId !== '' || config.metaPixelId !== '' || config.clarityProjectId !== '';
   const tagId = config.ga4MeasurementId !== '' ? config.ga4MeasurementId : config.googleAdsId;
 
   // Стан за замовчуванням вписується в той самий скрипт, що й `config`, і
@@ -115,6 +116,12 @@ ${config.googleAdsId !== '' ? `gtag('config','${config.googleAdsId}',{allow_enha
   const loadMeta = metaPixelId !== '' && consent !== 'loading' && consent !== 'denied';
   useEffect(() => { setMetaEnabled(loadMeta); if (loadMeta) rememberFbclid(); }, [loadMeta]);
 
+  // Clarity (хитмапи й записи сесій) — те саме правило, що й для Meta: для
+  // всіх, крім тих, хто колись явно відмовився. Поля форм Clarity маскує сам,
+  // тож імʼя й телефон у записи не потрапляють.
+  const clarityId = /^[a-z0-9]{6,20}$/.test(config.clarityProjectId ?? '') ? config.clarityProjectId : '';
+  const loadClarity = clarityId !== '' && consent !== 'loading' && consent !== 'denied';
+
   return (
     <>
       {loadTags && (
@@ -125,6 +132,8 @@ ${config.googleAdsId !== '' ? `gtag('config','${config.googleAdsId}',{allow_enha
       )}
 
       {loadMeta && <Script id="meta-pixel" strategy="afterInteractive">{metaInitScript(metaPixelId)}</Script>}
+
+      {loadClarity && <Script id="ms-clarity" strategy="lazyOnload">{clarityInitScript(clarityId)}</Script>}
 
       {wanted && consent === 'unknown' && <AnalyticsNotice onOk={() => decide('granted')} />}
     </>
