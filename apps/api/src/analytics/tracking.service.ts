@@ -42,6 +42,9 @@ export class TrackingService {
       // потрібен Conversions API разом із токеном, а токен у базі не живе.
       // Окреме поле в адмінці дало б дві копії, які розійдуться.
       metaPixelId: metaPixelIdFromEnv(),
+      // Clarity — теж з env: це не маркетинговий тег, який міняють з адмінки,
+      // а один ідентифікатор проєкту, що вмикається разом із правкою політики.
+      clarityProjectId: clarityProjectIdFromEnv(),
       conversions,
     };
   }
@@ -81,4 +84,10 @@ export class TrackingService {
 export function metaPixelIdFromEnv(): string {
   const id = (process.env['META_PIXEL_ID'] ?? '').trim();
   return /^[0-9]{10,20}$/.test(id) ? id : '';
+}
+
+/** `CLARITY_PROJECT_ID` з env API; не схоже на ідентифікатор Clarity — вважаємо, що його немає. */
+export function clarityProjectIdFromEnv(): string {
+  const id = (process.env['CLARITY_PROJECT_ID'] ?? '').trim();
+  return /^[a-z0-9]{6,20}$/.test(id) ? id : '';
 }
