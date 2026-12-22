@@ -7,6 +7,7 @@ import type {
 import { ErrorCode } from '@dt/contracts';
 import { PrismaService } from '../common/prisma.service';
 import { MonobankService } from './monobank.service';
+import { PRINT_LABEL_SELECT, printCollectionTitles, type LabelledPrint } from './print-label';
 
 function publicUrl(name: 'WEB_PUBLIC_URL' | 'API_PUBLIC_URL'): string {
   const value = process.env[name];
@@ -29,7 +30,7 @@ const ORDER_SELECT = {
   items: {
     select: {
       quantity: true, lineTotalMinor: true, promisedLeadTimeDays: true,
-      print: { select: { title: true, slug: true } },
+      print: { select: PRINT_LABEL_SELECT },
       variant: {
         select: {
           size: { select: { label: true } },
@@ -252,7 +253,7 @@ type OrderRow = {
   items: Array<{
     quantity: number; lineTotalMinor: number; promisedLeadTimeDays: number | null;
     /** null — базовий одяг: рядок замовлення без принта. */
-    print: { title: string; slug: string } | null;
+    print: (LabelledPrint & { slug: string; previewUrl: string }) | null;
     variant: {
       size: { label: string };
       garment: { name: string };
@@ -282,6 +283,8 @@ function toAdminOrder(order: OrderRow): AdminOrderDto {
       // адмінці ніхто не шукав макет, якого не існує.
       printTitle: item.print?.title ?? 'Без принта',
       printSlug: item.print?.slug ?? null,
+      printCollections: item.print === null ? [] : printCollectionTitles(item.print),
+      printPreviewUrl: item.print?.previewUrl ?? '',
       garmentName: item.variant.garment.name,
       colourName: item.variant.colour.name ?? item.variant.colour.supplierCode,
       sizeLabel: item.variant.size.label,
