@@ -7,6 +7,7 @@ import { MetaCapiService } from '../analytics/meta-capi.service';
 import { PrismaService } from '../common/prisma.service';
 import { sendToTelegram } from '../common/telegram';
 import { formatOrderPaid } from './format-order-notification';
+import { PRINT_LABEL_SELECT, printLabel, printPageUrl } from './print-label';
 
 /** The subset of Monobank's "Статус рахунку" shape this service reads. */
 export interface MonobankWebhookBody {
@@ -216,7 +217,7 @@ export class PaymentsWebhookService {
           take: 1,
           select: {
             quantity: true,
-            print: { select: { title: true } },
+            print: { select: PRINT_LABEL_SELECT },
             variant: {
               select: {
                 garment: { select: { name: true } },
@@ -247,7 +248,11 @@ export class PaymentsWebhookService {
         customerName: order.customer.name,
         customerPhone: order.customer.phone,
         // Рядок без принта — базовий одяг: у повідомленні чесне «Без принта».
-        printTitle: item.print?.title ?? 'Без принта',
+        // З колекцією й посиланням: назва принта часто лише порода.
+        printTitle: item.print === null ? 'Без принта' : printLabel(item.print),
+        ...(item.print !== null && printPageUrl(item.print.slug) !== undefined
+          ? { printUrl: printPageUrl(item.print.slug) }
+          : {}),
         garmentName: item.variant.garment.name,
         colourName: item.variant.colour.name ?? item.variant.colour.supplierCode,
         sizeLabel: item.variant.size.label,

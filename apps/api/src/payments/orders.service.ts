@@ -7,6 +7,7 @@ import { sendToTelegram } from '../common/telegram';
 import { CartPricingService, type PricedCartLine } from './cart-pricing.service';
 import { formatOrderPlaced } from './format-order-notification';
 import { MonobankService } from './monobank.service';
+import { PRINT_LABEL_SELECT, printLabel, printPageUrl } from './print-label';
 import { OrdersAdminService } from './orders-admin.service';
 
 type CheckoutLine = Pick<PricedCartLine, 'printId' | 'printSlug' | 'printMethod'>;
@@ -142,6 +143,7 @@ export class OrdersService {
     const paymentPageUrl = await this.startPayment(order, cart.lines);
 
     try {
+      const labels = await this.printLabels(cart.lines);
       await sendToTelegram(formatOrderPlaced({
         orderNumber: order.number,
         customerName: dto.customer.name,
@@ -149,7 +151,14 @@ export class OrdersService {
         lines: cart.lines.map((l) => ({
           // Для базового одягу printTitle і так дорівнює назві виробу; кажемо
           // «без принта» явно, щоб у цеху ніхто не шукав неіснуючий макет.
-          title: l.printSlug === null ? `${l.printTitle} (без принта)` : l.printTitle,
+          // Для принта — назва з колекцією й посиланням: сама назва часто
+          // лише порода, і з неї не видно, який із кількох принтів обрали.
+          title: l.printSlug === null
+            ? `${l.printTitle} (без принта)`
+            : (l.printId !== null ? labels.get(l.printId) : undefined) ?? l.printTitle,
+          ...(l.printSlug !== null && printPageUrl(l.printSlug) !== undefined
+            ? { printUrl: printPageUrl(l.printSlug) }
+            : {}),
           garmentName: l.garmentName,
           colourName: l.colourName,
           sizeLabel: l.sizeLabel,
@@ -173,6 +182,26 @@ export class OrdersService {
       totalMinor: order.totalMinor,
       ...(paymentPageUrl === undefined ? {} : { paymentPageUrl }),
     };
+  }
+
+  /**
+   * «Джек-рассел (Бабаки в пабі)» для кожного принта в кошику. Падіння тут не
+   * має зупиняти сповіщення: тоді піде звичайна назва.
+   */
+  private async printLabels(lines: ReadonlyArray<{ printId: string | null }>): Promise<Map<string, string>> {
+    const ids = [...new Set(lines.flatMap((l) => (l.printId === null ? [] : [l.printId])))];
+    if (ids.length === 0) return new Map();
+    try {
+      const prints = await this.prisma.db.print.findMany({
+        where: { id: { in: ids } },
+        select: { id: true, ...PRINT_LABEL_SELECT },
+      });
+      return new Map(prints.map((p) => [p.id, printLabel(p)]));
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      this.logger.warn(`Колекції принтів для сповіщення не прочиталися: ${message}`);
+      return new Map();
+    }
   }
 
   /**

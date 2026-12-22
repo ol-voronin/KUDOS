@@ -6,12 +6,20 @@ export interface PaidOrderNotification {
   readonly customerName: string;
   readonly customerPhone: string;
   readonly printTitle: string;
+  /** Сторінка принта на сайті; без неї назва йде без посилання. */
+  readonly printUrl?: string;
   readonly garmentName: string;
   readonly colourName: string;
   readonly sizeLabel: string;
   readonly quantity: number;
   readonly totalMinor: Minor;
   readonly note?: string;
+}
+
+/** Назва принта посиланням на його сторінку: команда одразу бачить, який саме принт. */
+function linked(title: string, url: string | undefined): string {
+  if (url === undefined || !/^https:\/\//.test(url)) return escapeHtml(title);
+  return `<a href="${escapeHtml(url).replace(/"/g, '&quot;')}">${escapeHtml(title)}</a>`;
 }
 
 /**
@@ -26,7 +34,7 @@ export function formatOrderPaid(order: PaidOrderNotification): string {
     `👤 ${escapeHtml(order.customerName)}`,
     `📞 <a href="tel:${escapeHtml(order.customerPhone)}">${escapeHtml(order.customerPhone)}</a>`,
     '',
-    `${escapeHtml(order.printTitle)} на ${escapeHtml(order.garmentName)}, ${escapeHtml(order.colourName)}, ${escapeHtml(order.sizeLabel)} × ${order.quantity}`,
+    `${linked(order.printTitle, order.printUrl)} на ${escapeHtml(order.garmentName)}, ${escapeHtml(order.colourName)}, ${escapeHtml(order.sizeLabel)} × ${order.quantity}`,
     `💰 ${formatUAH(order.totalMinor)}`,
   ];
   if (order.note) rows.push('', escapeHtml(order.note));
@@ -51,6 +59,8 @@ export interface PlacedOrderNotification {
   readonly customerPhone: string;
   readonly lines: ReadonlyArray<{
     readonly title: string;
+    /** Сторінка принта на сайті; без неї назва йде без посилання. */
+    readonly printUrl?: string;
     readonly garmentName: string;
     readonly colourName: string;
     readonly sizeLabel: string;
@@ -90,7 +100,7 @@ export function formatOrderPlaced(order: PlacedOrderNotification): string {
 
   for (const line of order.lines) {
     rows.push(
-      `• ${escapeHtml(line.title)} — ${escapeHtml(line.garmentName)}, ${escapeHtml(line.colourName)}, ${escapeHtml(line.sizeLabel)} × ${line.quantity}`,
+      `• ${linked(line.title, line.printUrl)} — ${escapeHtml(line.garmentName)}, ${escapeHtml(line.colourName)}, ${escapeHtml(line.sizeLabel)} × ${line.quantity}`,
     );
   }
 

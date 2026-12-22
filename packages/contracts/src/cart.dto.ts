@@ -224,6 +224,14 @@ export const AdminOrderItemDto = z.object({
   /** Для базового одягу (без принта): назва виробу і printSlug: null. */
   printTitle: z.string(),
   printSlug: Slug.nullable(),
+  /**
+   * Колекції принта («Бабаки в пабі»). Назва принта часто лише порода, і
+   * «Джек-рассел» є в кількох колекціях — без цього не видно, який обрали.
+   * default — щоб адмінка не падала на відповіді старого API.
+   */
+  printCollections: z.array(z.string()).default([]),
+  /** Обкладинка принта; порожньо — без мініатюри. */
+  printPreviewUrl: z.string().default(''),
   garmentName: z.string(),
   colourName: z.string(),
   sizeLabel: z.string(),
