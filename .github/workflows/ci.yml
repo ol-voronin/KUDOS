@@ -11,10 +11,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20, cache: pnpm }
       - run: pnpm install --frozen-lockfile
-      - run: pnpm run build:contracts
-      - run: pnpm --filter @dt/api prisma generate
-      - run: pnpm run typecheck
-      - run: pnpm -r test
-      # Збірка вітрини: typecheck не ловить помилок пререндеру, а правки з
-      # Telegram зливаються в dasha-edits автоматично на зеленому CI.
-      - run: pnpm --filter @dt/web build
+      # Ті самі перевірки, що локально: контракти, prisma generate, typecheck,
+      # тести й збірка вітрини (typecheck не ловить помилок пререндеру, а правки
+      # з Telegram зливаються в dasha-edits автоматично на зеленому CI).
+      - run: bash scripts/check.sh
